@@ -20,11 +20,13 @@ export const durationText = (minutes) => {
   return `${Math.floor(total / 3600)}:${String(Math.floor((total % 3600) / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 };
 
-// Where timers come from: timer helpers, Google Home timers sensors, Alexa Media Player next-timer sensors and the
+// Where timers come from: timer helpers, timer lists (Home Assistant 2026.12), Google Home timers sensors, Alexa Media Player next-timer sensors and the
 // "Next timer" sensors of Alexa Devices (core; their alarm and reminder sensors are left out).
 export const sourceKind = (hass, id) => {
   const e = hass.entities?.[id];
   if (domainOf(id) === "timer") return "timer";
+  // Home Assistant 2026.12's timer lists (the timers of an ESPHome voice satellite…): many timers on one entity
+  if (domainOf(id) === "timer_list") return "timer_list";
   if (e?.platform === "google_home" || /_timers$/.test(id)) return "google_home";
   if (e?.platform === "alexa_devices") return e.translation_key === "timer" ? "alexa_devices" : null;
   if (e?.platform === "alexa_media" || /_next_timer$/.test(id)) return "alexa_media";
@@ -69,11 +71,12 @@ export const resolve = (hass, config) => {
   } else {
     const ids = stateIds(hass.states);
     const helpers = ids.filter((id) => domainOf(id) === "timer").sort(byName);
+    const lists = ids.filter((id) => domainOf(id) === "timer_list").sort(byName);
     const speakers = Object.values(hass.entities || {})
       .filter((e) => domainOf(e.entity_id) === "sensor" && hass.states[e.entity_id] && ((e.platform === "google_home" && (e.translation_key === "timers" || /_timers$/.test(e.entity_id))) || (e.platform === "alexa_media" && (e.translation_key === "next_timer" || /_next_timer$/.test(e.entity_id))) || (e.platform === "alexa_devices" && e.translation_key === "timer")))
       .map((e) => e.entity_id)
       .sort(byName);
-    timers = [...helpers, ...speakers].map((entity) => ({ entity, kind: sourceKind(hass, entity) }));
+    timers = [...helpers, ...lists, ...speakers].map((entity) => ({ entity, kind: sourceKind(hass, entity) }));
   }
   const counters = config.counters
     ? asList(config.counters).map((x) => (typeof x === "string" ? { entity: x } : x)).filter((x) => x?.entity)

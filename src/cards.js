@@ -26,6 +26,64 @@ export class TimerCard extends CardBase {
     return [...m.timers.map((x) => x.entity), ...m.counters.map((x) => x.entity)];
   }
 
+  // Timer lists hold their timers behind a subscription (timer_list/item/subscribe), not in their state: one
+  // subscription per timer list shown, kept while the card is on the page. Each change redraws the card.
+  _extraDeps() {
+    const m = this._resolve();
+    if (m) this._syncTimerLists(m);
+    return [this._tlVersion || 0];
+  }
+
+  _syncTimerLists(m) {
+    const conn = this._hass?.connection;
+    if (!conn?.subscribeMessage || !this.isConnected) return;
+    this._tlSubs ??= new Map();
+    this._tlData ??= new Map();
+    const wanted = new Set(m.timers.filter((x) => x.kind === "timer_list").map((x) => x.entity));
+    for (const [id, unsub] of this._tlSubs) {
+      if (wanted.has(id)) continue;
+      Promise.resolve(unsub).then((u) => u?.()).catch(() => {});
+      this._tlSubs.delete(id);
+      this._tlData.delete(id);
+    }
+    for (const id of wanted) {
+      if (this._tlSubs.has(id) || !valid(this._hass.states[id])) continue;
+      const sub = conn
+        .subscribeMessage((msg) => this._onTimerList(id, msg), { type: "timer_list/item/subscribe", entity_id: id })
+        .catch(() => {
+          // Unavailable or not loaded yet: asked again on the next update
+          this._tlSubs.delete(id);
+          return null;
+        });
+      this._tlSubs.set(id, sub);
+    }
+  }
+
+  _onTimerList(id, msg) {
+    const timers = this._tlData.get(id) || new Map();
+    if (msg?.type === "timers") {
+      timers.clear();
+      for (const tm of msg.timers || []) timers.set(tm.timer_id, tm);
+    } else if (msg?.type === "change" && msg.timer) {
+      if (["removed", "cancelled", "finished"].includes(msg.event_type)) timers.delete(msg.timer.timer_id);
+      else timers.set(msg.timer.timer_id, msg.timer);
+    }
+    this._tlData.set(id, timers);
+    this._tlVersion = (this._tlVersion || 0) + 1;
+    this._update();
+  }
+
+  _onDisconnect() {
+    for (const unsub of this._tlSubs?.values() || []) Promise.resolve(unsub).then((u) => u?.()).catch(() => {});
+    this._tlSubs?.clear();
+    this._tlData?.clear();
+  }
+
+  _onConnect() {
+    const m = this._hass && this._resolve();
+    if (m) this._syncTimerLists(m);
+  }
+
   _emptyKey(m) {
     return m.timers.length || m.counters.length ? null : "no_data";
   }
@@ -48,6 +106,24 @@ export class TimerCard extends CardBase {
         // Unavailable (its integration reloading, a YAML helper removed): no start button that could only fail.
         else item.status = valid(s) ? "idle" : "unavailable";
         out.push(item);
+      } else if (src.kind === "timer_list") {
+        const features = Number(a.supported_features) || 0;
+        for (const tm of this._tlData?.get(src.entity)?.values() || []) {
+          if (tm.status !== "active" && tm.status !== "paused") continue;
+          out.push({
+            key: `${src.entity}|${tm.timer_id}`,
+            kind: "timer_list",
+            entity: src.entity,
+            timerId: tm.timer_id,
+            features,
+            name: tm.name || src.name || this._t("timer"),
+            sub: dev || (src.name ? "" : nameOf(this._hass, src.entity)),
+            status: tm.status,
+            end: tm.status === "active" ? parseTime(tm.finishes_at) : null,
+            remaining: tm.status === "paused" && tm.paused_remaining !== null ? tm.paused_remaining * 1000 : null,
+            total: tm.total_duration ? tm.total_duration * 1000 : null,
+          });
+        }
       } else if (src.kind === "google_home") {
         for (const tm of asList(a.timers)) {
           const status = String(tm.status || "").toLowerCase();
@@ -203,6 +279,13 @@ export class TimerCard extends CardBase {
       if (it.status === "idle") out.push(this._btn(it, "start", ICONS.play, this._t("start"), this._t("start")));
       if (it.status === "active" && !compact) out.push(this._btn(it, "add", ICONS.plus, this._t("add_minute"), row ? "" : this._length(6e4), row ? " round" : ""));
       if (it.status !== "idle" && !compact) out.push(this._btn(it, "cancel", ICONS.close, this._t("cancel_timer"), "", " round"));
+    } else if (it.kind === "timer_list") {
+      // What the timer list supports: pause (2), cancel (4), add time (8)
+      const f = it.features;
+      if (it.status === "active" && f & 2) out.push(this._btn(it, "pause", ICONS.pause, this._t("pause"), this._t("pause")));
+      if (it.status === "paused" && f & 2) out.push(this._btn(it, "resume", ICONS.play, this._t("resume"), this._t("resume"), " primary"));
+      if (it.status === "active" && f & 8 && !compact) out.push(this._btn(it, "add", ICONS.plus, this._t("add_minute"), row ? "" : this._length(6e4), row ? " round" : ""));
+      if (f & 4 && !compact) out.push(this._btn(it, "cancel", ICONS.close, this._t("cancel_timer"), "", " round"));
     } else if (it.kind === "google_home") {
       const label = this._t(it.status === "ringing" ? "stop_ringing" : "delete");
       out.push(this._btn(it, "dismiss", it.status === "ringing" ? ICONS.stop : ICONS.close, label, label, it.status === "ringing" ? " active" : ""));
@@ -352,6 +435,12 @@ export class TimerCard extends CardBase {
     }
     const it = key ? this._item(key) : null;
     if (!it) return false;
+    if (it.kind === "timer_list") {
+      const service = { pause: "pause_timer", resume: "unpause_timer", cancel: "cancel_timer", add: "add_time" }[action];
+      if (!service) return false;
+      this._call("timer_list", service, { entity_id: it.entity, timer_id: it.timerId, ...(action === "add" ? { duration: "0:01:00" } : {}) });
+      return true;
+    }
     if (action === "pause") this._call("timer", "pause", { entity_id: it.entity });
     else if (action === "resume") this._call("timer", "start", { entity_id: it.entity });
     else if (action === "cancel") this._call("timer", "cancel", { entity_id: it.entity });
