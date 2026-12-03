@@ -1,5 +1,6 @@
 # ha-timer-card
 
+<!-- ha-marketplace:exclude-start -->
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![HACS Validation](https://github.com/juju35/ha-timer-card/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-timer-card/actions/workflows/hacs.yml)
 [![Validate](https://github.com/juju35/ha-timer-card/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-timer-card/actions/workflows/validate.yml)
@@ -7,6 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/juju35/ha-timer-card)](https://github.com/juju35/ha-timer-card/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-timer-card/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-timer-card/main/images/icon.svg" alt="Timer Card" width="120"></p>
 
@@ -62,6 +64,7 @@ Helpers and speaker timers are found on their own, sorted by name. Details in [H
 
 Home Assistant 2024.8 or later, with at least a timer or counter helper, or a speaker of the integrations above.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Via the Marketplace (recommended)
@@ -89,6 +92,7 @@ The Marketplace adds the resource `/local/community/ha-timer-card/timer-card.js`
    - URL: `/local/timer-card.js`
    - Type: **JavaScript Module**
 4. Clear your browser cache and refresh
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
