@@ -41,7 +41,8 @@ export class TimerCard extends CardBase {
     this._tlData ??= new Map();
     const wanted = new Set(m.timers.filter((x) => x.kind === "timer_list").map((x) => x.entity));
     for (const [id, unsub] of this._tlSubs) {
-      if (wanted.has(id)) continue;
+      // Unavailable (its integration reloading): the subscription is stale; a new one once it is back
+      if (wanted.has(id) && valid(this._hass.states[id])) continue;
       Promise.resolve(unsub).then((u) => u?.()).catch(() => {});
       this._tlSubs.delete(id);
       this._tlData.delete(id);
@@ -120,7 +121,7 @@ export class TimerCard extends CardBase {
             sub: dev || (src.name ? "" : nameOf(this._hass, src.entity)),
             status: tm.status,
             end: tm.status === "active" ? parseTime(tm.finishes_at) : null,
-            remaining: tm.status === "paused" && tm.paused_remaining !== null ? tm.paused_remaining * 1000 : null,
+            remaining: tm.status === "paused" && tm.paused_remaining != null ? tm.paused_remaining * 1000 : null,
             total: tm.total_duration ? tm.total_duration * 1000 : null,
           });
         }

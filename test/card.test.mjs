@@ -102,6 +102,14 @@ test("timer lists (Home Assistant 2026.12): their timers come from the subscript
   // A timer cancelled goes away
   listener({ type: "change", event_type: "cancelled", timer: { timer_id: "a", status: "cancelled" } });
   assert.doesNotMatch(card.shadowRoot.innerHTML, /Pasta/);
+  // Reloaded (unavailable, then back): subscribed again
+  hass.states["timer_list.kitchen_satellite"] = { ...hass.states["timer_list.kitchen_satellite"], state: "unavailable" };
+  card.hass = { ...hass, states: { ...hass.states } };
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(sent.at(-1), "unsubscribed");
+  hass.states["timer_list.kitchen_satellite"] = { ...hass.states["timer_list.kitchen_satellite"], state: "1" };
+  card.hass = { ...hass, states: { ...hass.states } };
+  same(sent.at(-1), { type: "timer_list/item/subscribe", entity_id: "timer_list.kitchen_satellite" });
   card.disconnectedCallback();
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(sent.at(-1), "unsubscribed");
