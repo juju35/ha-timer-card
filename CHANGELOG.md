@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 - 2026-12-03
+
+### Features
+- **Timer lists** (Home Assistant 2026.12): the timers of every `timer_list` entity — the voice timers of an ESPHome satellite among others — are shown with the others, found on their own or listed in `timers`. Their timers come from Home Assistant's subscription while the card is on the page (several timers per entity, each with its name, its end and its length), with pause / resume, +1 min and cancel, each only when the entity supports it.
+
 ## 1.2.8 - 2026-11-27
 
 ### Fixes

@@ -60,6 +60,61 @@ test("timer helpers, Google Home and Alexa timers sensors and counters are disco
   );
 });
 
+test("timer lists (Home Assistant 2026.12): their timers come from the subscription, with their own buttons", async () => {
+  const card = new TimerCard();
+  card._connected = true;
+  card.setConfig({ timers: ["timer_list.kitchen_satellite"] });
+  const hass = makeHass();
+  hass.states["timer_list.kitchen_satellite"] = { entity_id: "timer_list.kitchen_satellite", state: "2", attributes: { friendly_name: "Kitchen satellite", supported_features: 63 } };
+  hass.entities["timer_list.kitchen_satellite"] = { entity_id: "timer_list.kitchen_satellite", platform: "esphome" };
+  let listener = null;
+  const sent = [];
+  hass.connection = {
+    subscribeMessage: (cb, msg) => {
+      listener = cb;
+      sent.push(msg);
+      return Promise.resolve(() => sent.push("unsubscribed"));
+    },
+  };
+  card.hass = hass;
+  card.connectedCallback();
+  same(sent, [{ type: "timer_list/item/subscribe", entity_id: "timer_list.kitchen_satellite" }]);
+  const end = new Date(Date.now() + 4 * 6e4).toISOString();
+  listener({
+    type: "timers",
+    timers: [
+      { timer_id: "a", name: "Pasta", status: "active", finishes_at: end, total_duration: 600, paused_remaining: null },
+      { timer_id: "b", name: null, status: "paused", finishes_at: null, total_duration: 300, paused_remaining: 120 },
+      { timer_id: "c", name: "Old", status: "finished", finishes_at: null, total_duration: 60, paused_remaining: null },
+    ],
+  });
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /Pasta/);
+  assert.doesNotMatch(html, /Old/);
+  assert.match(html, /data-action="pause" data-key="timer_list.kitchen_satellite\|a"/);
+  assert.match(html, /data-action="resume" data-key="timer_list.kitchen_satellite\|b"/);
+  card._action("pause", { dataset: { key: "timer_list.kitchen_satellite|a" } });
+  card._action("add", { dataset: { key: "timer_list.kitchen_satellite|a" } });
+  same(hass.calls.slice(-2).map((c) => c.slice(0, 3)), [
+    ["timer_list", "pause_timer", { entity_id: "timer_list.kitchen_satellite", timer_id: "a" }],
+    ["timer_list", "add_time", { entity_id: "timer_list.kitchen_satellite", timer_id: "a", duration: "0:01:00" }],
+  ]);
+  // A timer cancelled goes away
+  listener({ type: "change", event_type: "cancelled", timer: { timer_id: "a", status: "cancelled" } });
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /Pasta/);
+  // Reloaded (unavailable, then back): subscribed again
+  hass.states["timer_list.kitchen_satellite"] = { ...hass.states["timer_list.kitchen_satellite"], state: "unavailable" };
+  card.hass = { ...hass, states: { ...hass.states } };
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(sent.at(-1), "unsubscribed");
+  hass.states["timer_list.kitchen_satellite"] = { ...hass.states["timer_list.kitchen_satellite"], state: "1" };
+  card.hass = { ...hass, states: { ...hass.states } };
+  same(sent.at(-1), { type: "timer_list/item/subscribe", entity_id: "timer_list.kitchen_satellite" });
+  card.disconnectedCallback();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(sent.at(-1), "unsubscribed");
+});
+
 // A copy of the mock data with Alexa Devices sensors (core): the next timer of an Echo, and an alarm left out.
 const withAlexaDevices = (hass, end) => {
   const add = (id, state, key) => {
