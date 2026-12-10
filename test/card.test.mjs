@@ -477,3 +477,30 @@ test("the entity ids are listed once per states object, shared by every caller",
   assert.notEqual(t.stateIds({ ...states }), ids);
   assert.equal(t.stateIds(undefined).length, 0);
 });
+
+test("visual editor: schema and labels set again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...tm.STRINGS.fr };
+  for (const k of Object.keys(fr)) tm.STRINGS.fr[k] = tm.STRINGS.en[k];
+  const doc = tm.window.document;
+  const create = doc.createElement;
+  let form;
+  doc.createElement = (tag) => (form = { tag, listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; } });
+  try {
+    const ed = new (tm.element("timer-card-editor"))();
+    const config = { type: "custom:timer-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass();
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "title" }), tm.STRINGS.en.title);
+    Object.assign(tm.STRINGS.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.equal(form.computeLabel({ name: "title" }), fr.title);
+  } finally {
+    Object.assign(tm.STRINGS.fr, fr);
+    doc.createElement = create;
+  }
+});

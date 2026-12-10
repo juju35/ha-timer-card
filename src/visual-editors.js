@@ -78,9 +78,6 @@ export class EditorBase extends HTMLElement {
     const defaults = { ...Object.fromEntries(toggles), ...this.constructor.defaults };
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      // A field's label is its `<name>_field` text when the card also uses `<name>` for something else (a section).
-      this._form.computeLabel = (s) => t(this._hass, this._config, STRINGS.en[`${s.name}_field`] ? `${s.name}_field` : s.name);
-      this._form.computeHelper = (s) => (STRINGS.en[`${s.name}_helper`] ? t(this._hass, this._config, `${s.name}_helper`) : undefined);
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const config = { ...ev.detail.value };
@@ -98,11 +95,16 @@ export class EditorBase extends HTMLElement {
       this._formConfig = this._config;
       this._form.data = { ...defaults, ...this._config };
     }
-    // The schema follows the language and the configuration (a field can depend on what the YAML holds).
+    // The schema follows the language and the configuration (a field can depend on what the YAML holds). It carries
+    // translated labels: it is set again when they change too, e.g. once the language's translations have loaded after
+    // a first render in English, with new label functions so that the field names are translated again as well.
     const schema = this._schema();
-    const key = JSON.stringify(schema);
+    const key = JSON.stringify([lang(this._hass, this._config), schema, t(this._hass, this._config, "title")]);
     if (this._schemaKey !== key) {
       this._schemaKey = key;
+      // A field's label is its `<name>_field` text when the card also uses `<name>` for something else (a section).
+      this._form.computeLabel = (s) => t(this._hass, this._config, STRINGS.en[`${s.name}_field`] ? `${s.name}_field` : s.name);
+      this._form.computeHelper = (s) => (STRINGS.en[`${s.name}_helper`] ? t(this._hass, this._config, `${s.name}_helper`) : undefined);
       this._form.schema = schema;
     }
   }
