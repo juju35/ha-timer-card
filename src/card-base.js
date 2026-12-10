@@ -16,6 +16,20 @@ export let tmUid = 0;
 export const PILL_GROUND_PX = 10;
 export const PILL_GAP_PX = 8;
 
+// A text's whole width (px, fractional), cut or not: its text measured by a range, which neither the ellipsis nor the
+// box clips — scrollWidth and clientWidth are whole pixels, so a text cut by less than one went unseen.
+export const tmTextWidth = (el) => {
+  let w = 0;
+  try {
+    const range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    w = range.getBoundingClientRect().width;
+  } catch {
+    // No range (an old engine): the box's measures below.
+  }
+  return Math.max(w, el.scrollWidth > el.clientWidth ? el.scrollWidth : el.getBoundingClientRect().width);
+};
+
 export class CardBase extends HTMLElement {
   constructor() {
     super();
@@ -174,9 +188,9 @@ export class CardBase extends HTMLElement {
       const chips = row ? [...row.children].filter((n) => n.classList.contains("chip")) : [];
       if (!name?.getBoundingClientRect || !chips.length) continue;
       t.classList.remove("pill-below", "pill-dot");
-      // The title's whole width (scrollWidth is rounded: 1 px more, so that a title that fits is never cut).
-      const need = chips.reduce((w, c) => w + PILL_GAP_PX + c.getBoundingClientRect().width, name.scrollWidth + 1);
-      if (need <= row.getBoundingClientRect().width + 0.5) continue;
+      // The title's whole width, fractional (scrollWidth is rounded, so a title cut by less than a pixel went unseen).
+      const need = chips.reduce((w, c) => w + PILL_GAP_PX + c.getBoundingClientRect().width, tmTextWidth(name));
+      if (need <= row.getBoundingClientRect().width + 0.05) continue;
       t.classList.add("pill-below");
       const banner = t.closest(".banner");
       if (!banner) continue;
@@ -194,7 +208,8 @@ export class CardBase extends HTMLElement {
   _watchPill() {
     if (typeof ResizeObserver !== "function") return;
     this._pillResize ??= new ResizeObserver((entries) => {
-      const w = Math.round(entries.at(-1).contentRect.width);
+      // The exact width: a CSS breakpoint crossed by a fraction of a pixel changes the header too.
+      const w = entries.at(-1).contentRect.width;
       if (w === this._pillWidth) return;
       this._pillWidth = w;
       cancelAnimationFrame(this._pillFrame);

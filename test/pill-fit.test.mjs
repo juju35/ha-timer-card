@@ -55,8 +55,8 @@ test("a title that would be cut sends the pill under the subtitle, with its whol
   }
 });
 
-test("the title is never cut by the pill: one pixel short is enough to move it", () => {
-  const b = block({ rowW: 199, titleW: 120, chipW: 71 });
+test("the title is never cut by the pill: a tenth of a pixel short is enough to move it", () => {
+  const b = block({ rowW: 198.9, titleW: 120, chipW: 71 });
   fit(b);
   assert.ok(b.classes.has("pill-below"));
 });
