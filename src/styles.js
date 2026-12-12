@@ -46,16 +46,18 @@ export const BASE_STYLE = `
   .name { font-size: 16px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .warning { padding: 16px; color: color-mix(in srgb, var(--tm-warn) 50%, var(--primary-text-color)); }
-  /* Buttons as on the other cards: a smoked-glass background (never a filled color), the icon in the accent color. */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; cursor: pointer; font: inherit; font-size: 13px;
-         font-weight: 500; padding: 6px 12px; border-radius: 18px; background: var(--secondary-background-color, rgba(127,127,127,.12));
+  /* No filled button (ha-* charter): an outline on a see-through face; the main action and an active one get an accent
+     outline, their icon in the accent color. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px;
+         font-weight: 500; padding: 5px 11px; border-radius: 18px; background: transparent;
+         border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent);
          color: var(--primary-text-color); min-width: 0; }
   .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--tm-accent) 12%, var(--secondary-background-color, rgba(127,127,127,.12))); }
-  .btn .icon { width: 18px; height: 18px; color: var(--tm-accent); }
-  .btn.primary { background: color-mix(in srgb, var(--tm-accent) 16%, transparent); color: var(--tm-accent-text); }
-  .btn.primary:not(:disabled):hover { background: color-mix(in srgb, var(--tm-accent) 24%, transparent); }
-  .btn.active { background: color-mix(in srgb, var(--tm-active) 16%, transparent); color: color-mix(in srgb, var(--tm-active) 50%, var(--primary-text-color)); }
+  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--tm-accent) 8%, transparent); border-color: color-mix(in srgb, var(--tm-accent) 40%, transparent); }
+  .btn .icon { width: 18px; height: 18px; }
+  .btn.primary { border-color: color-mix(in srgb, var(--tm-accent) 60%, transparent); color: color-mix(in srgb, var(--tm-accent) 40%, var(--primary-text-color, #212121)); }
+  .btn.primary .icon { color: var(--tm-accent); }
+  .btn.active { border-color: color-mix(in srgb, var(--tm-active) 60%, transparent); color: color-mix(in srgb, var(--tm-active) 40%, var(--primary-text-color, #212121)); }
   .btn.active .icon { color: var(--tm-active); }
   .btn.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; flex: none; }
   .btn:disabled { opacity: .45; cursor: default; }
@@ -137,9 +139,9 @@ export const DIALOG_STYLE = `
   .stepper .val small { font-size: 14px; color: var(--secondary-text-color); margin-left: 2px; }
   .presets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .preset { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 14px; cursor: pointer; color: var(--primary-text-color);
-            background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color) 16%, transparent); }
-  .preset.on { border-color: color-mix(in srgb, var(--tm-accent) 60%, transparent); color: var(--tm-accent-text); font-weight: 500;
-               background: color-mix(in srgb, var(--tm-accent) 10%, transparent); }
+            background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); }
+  .preset:hover { background: color-mix(in srgb, var(--tm-accent) 8%, transparent); border-color: color-mix(in srgb, var(--tm-accent) 40%, transparent); }
+  .preset.on { border-color: color-mix(in srgb, var(--tm-accent) 60%, transparent); color: color-mix(in srgb, var(--tm-accent) 40%, var(--primary-text-color)); font-weight: 500; }
 `;
 
 // The mini card: header and a compact row; its detail button switches it to the full card's content.
