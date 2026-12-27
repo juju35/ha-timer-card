@@ -1,4 +1,4 @@
-// The status pill's place, decided by measurement (_fitPill), on a stand-in layout: on the title row only when the
+// The status pill's place, decided by measurement (_measurePill), on a stand-in layout: on the title row only when the
 // whole title and the pill's whole label fit; otherwise on its own line under the subtitle; in the 90 px banner, its
 // dot alone when title, subtitle and pill still do not fit above the ground strip. No fixed width decides it.
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { source } from "./source.mjs";
 const SRC = source;
 
 // A title block (.titles > .trow > .name + .chip, then .sub) in a banner `bannerH` px high (null: a classic header),
-// whose boxes follow the classes _fitPill sets: the parts stacked and centred above the 10 px ground strip.
+// whose boxes follow the classes _measurePill sets: the parts stacked and centred above the 10 px ground strip.
 function block({ rowW, titleW, chipW, nameH = 20, subH = 17, bannerH = 90 }) {
   const classes = new Set(["titles"]);
   const classList = {
@@ -38,7 +38,7 @@ function block({ rowW, titleW, chipW, nameH = 20, subH = 17, bannerH = 90 }) {
   return { titles, classes };
 }
 
-const fit = (b) => load().element("timer-card").prototype._fitPill.call({ shadowRoot: { querySelectorAll: () => [b.titles] } });
+const fit = (b) => load().element("timer-card").prototype._measurePill.call({ shadowRoot: { querySelectorAll: () => [b.titles] } });
 
 test("the pill stays on the title row when the whole title and its whole label fit", () => {
   const b = block({ rowW: 300, titleW: 120, chipW: 70 });
