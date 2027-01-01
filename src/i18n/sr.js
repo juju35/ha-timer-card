@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Пребацује мини картицу на садржај пуне картице",
   show_title: "Прикажи наслов",
   show_subtitle: "Прикажи поднаслов",
+  animations: "Анимације",
   illustration: "Илустрација",
   illustration_theme: "Тема илустрације",
   theme_auto: "Аутоматски (прати тему)",

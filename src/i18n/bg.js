@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Превключва мини картата към съдържанието на пълната карта",
   show_title: "Покажи заглавие",
   show_subtitle: "Покажи подзаглавие",
+  animations: "Анимации",
   illustration: "Илюстрация",
   illustration_theme: "Тема на илюстрацията",
   theme_auto: "Автоматично (следва темата)",

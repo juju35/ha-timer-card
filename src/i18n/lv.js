@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Pārslēdz mini kartīti uz pilnās kartītes saturu",
   show_title: "Rādīt virsrakstu",
   show_subtitle: "Rādīt apakšvirsrakstu",
+  animations: "Animācijas",
   illustration: "Ilustrācija",
   illustration_theme: "Ilustrācijas tēma",
   theme_auto: "Automātiski (pēc motīva)",

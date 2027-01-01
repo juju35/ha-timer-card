@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Preklopi mini kartico na vsebino polne kartice",
   show_title: "Prikaži naslov",
   show_subtitle: "Prikaži podnaslov",
+  animations: "Animacije",
   illustration: "Ilustracija",
   illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno (sledi temi)",

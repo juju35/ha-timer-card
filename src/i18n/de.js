@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Schaltet die Mini-Karte auf den Inhalt der vollen Karte um",
   show_title: "Titel anzeigen",
   show_subtitle: "Untertitel anzeigen",
+  animations: "Animationen",
   illustration: "Illustration",
   illustration_theme: "Thema der Illustration",
   theme_auto: "Automatisch (folgt dem Design)",

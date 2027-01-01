@@ -159,6 +159,7 @@ zoom: true
 |---|---|---|---|
 | `title` | both | Timers | Card title |
 | `illustration` | both | `true` | Illustrated header: the kitchen scene that follows the timers' state; `false` for the classic header with its status chip |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | Picture of the illustrated header: `day`, `night`, or `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme) |
 | `show_title` | both | `true` | Show the title in the header |
 | `show_subtitle` | both | `true` | Show the subtitle (how many timers run, are paused or ring; on the mini card, with the illustrated header only) |
