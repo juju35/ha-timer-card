@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Prepne mini kartu na obsah úplnej karty",
   show_title: "Zobraziť názov",
   show_subtitle: "Zobraziť podnadpis",
+  animations: "Animácie",
   illustration: "Ilustrácia",
   illustration_theme: "Téma ilustrácie",
   theme_auto: "Automaticky (podľa témy)",

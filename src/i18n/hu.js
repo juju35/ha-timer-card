@@ -53,6 +53,7 @@ export default {
   zoom_helper: "A minikártyát a teljes kártya tartalmára váltja",
   show_title: "Cím megjelenítése",
   show_subtitle: "Alcím megjelenítése",
+  animations: "Animációk",
   illustration: "Illusztráció",
   illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus (a témát követi)",

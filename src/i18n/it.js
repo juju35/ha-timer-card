@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Passa la mini scheda al contenuto della scheda completa",
   show_title: "Mostra titolo",
   show_subtitle: "Mostra sottotitolo",
+  animations: "Animazioni",
   illustration: "Illustrazione",
   illustration_theme: "Tema dell'illustrazione",
   theme_auto: "Automatico (segue il tema)",

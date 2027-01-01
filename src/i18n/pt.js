@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Muda o minicartão para o conteúdo do cartão completo",
   show_title: "Mostrar título",
   show_subtitle: "Mostrar subtítulo",
+  animations: "Animações",
   illustration: "Ilustração",
   illustration_theme: "Tema da ilustração",
   theme_auto: "Automático (segue o tema)",

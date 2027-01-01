@@ -53,6 +53,7 @@ export default {
   zoom_helper: "Cambia la minitarjeta al contenido de la tarjeta completa",
   show_title: "Mostrar título",
   show_subtitle: "Mostrar subtítulo",
+  animations: "Animaciones",
   illustration: "Ilustración",
   illustration_theme: "Tema de la ilustración",
   theme_auto: "Automático (sigue el tema)",
